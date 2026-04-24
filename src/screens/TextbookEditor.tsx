@@ -956,6 +956,14 @@ export default function TextbookEditor() {
          {/* Secondary Menu Bar */}
          <div className="h-9 flex items-center justify-between px-3 border-b border-[#f0f0f0]">
             <div className="flex items-center gap-1">
+               <button 
+                 onClick={() => navigate(-1)}
+                 className="flex items-center gap-1 px-2 py-1 hover:bg-gray-100 rounded text-gray-600 transition-all mr-2"
+               >
+                 <ChevronLeft className="w-4 h-4" />
+                 <span className="text-[11px] font-bold">返回</span>
+               </button>
+               <div className="w-px h-4 bg-gray-200 mx-1" />
                <button className="p-1.5 hover:bg-gray-100 rounded group"><ChevronDown className="w-3.5 h-3.5 text-gray-500" /></button>
                <div className="flex items-center gap-0.5 mx-1">
                   {['文件', '保存', '撤销', '重做', '打印'].map((item, i) => (
@@ -996,10 +1004,19 @@ export default function TextbookEditor() {
             </div>
 
             <div className="flex items-center gap-2">
-               <div className="flex items-center gap-1.5 px-2 py-0.5 bg-success/5 rounded border border-success/10 mr-2">
+               <div className="flex items-center gap-1.5 px-2 py-0.5 bg-success/5 rounded border border-success/10 mr-1">
                   <div className="w-1 h-1 bg-success rounded-full" />
                   <span className="text-[10px] text-success font-medium">已自动保存</span>
                </div>
+               <button 
+                 onClick={() => {
+                   alert('保存成功');
+                 }}
+                 className="flex items-center gap-1.5 px-3 py-1 border border-outline-variant rounded-md text-[11px] font-bold hover:bg-surface-container transition-all"
+               >
+                  <Save className="w-3.5 h-3.5 text-on-surface-variant" />
+                  保存
+               </button>
                <button 
                  onClick={() => setIsCollaborationModalOpen(true)}
                  className="flex items-center gap-1.5 px-3 py-1 bg-primary text-white rounded-md text-[11px] font-bold hover:opacity-90 shadow-sm transition-all"

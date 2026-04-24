@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -9,10 +9,14 @@ import {
   AlertCircle, 
   Lightbulb,
   ArrowRight,
-  Calendar
+  Calendar,
+  ChevronDown,
+  BookOpen,
+  Search
 } from 'lucide-react';
-import { MOCK_STUDENTS } from '../constants';
+import { MOCK_STUDENTS, MOCK_TEXTBOOKS } from '../constants';
 import { cn } from '../lib/utils';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   BarChart, 
   Bar, 
@@ -33,16 +37,98 @@ const chartData = [
 ];
 
 export default function DataAnalysis() {
+  const [selectedTextbook, setSelectedTextbook] = useState(MOCK_TEXTBOOKS[0]);
+  const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredTextbooks = MOCK_TEXTBOOKS
+    .filter(book => book.status === 'published')
+    .filter(book => book.title.toLowerCase().includes(searchQuery.toLowerCase()));
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
+        <div className="relative">
           <h1 className="text-3xl font-bold text-on-surface tracking-tight">学习数据分析</h1>
-          <p className="text-on-surface-variant mt-2 flex items-center gap-2">
-            <span className="text-primary font-bold">《高级程序设计 (C++)》</span>
-            <span className="text-outline">|</span> 
-            计算机科学与技术 2023级 1班
-          </p>
+          <div className="relative mt-2">
+            <button 
+              onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
+              className="group flex items-center gap-2 px-3 py-1.5 -ml-3 hover:bg-surface-container rounded-xl transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-primary font-bold text-lg">《{selectedTextbook.title}》</span>
+                <ChevronDown className={cn("w-5 h-5 text-primary transition-transform duration-300", isSwitcherOpen ? "rotate-180" : "")} />
+              </div>
+              <span className="text-outline">|</span> 
+              <span className="text-on-surface-variant font-medium">计算机科学与技术 2023级 1班</span>
+            </button>
+
+            <AnimatePresence>
+              {isSwitcherOpen && (
+                <>
+                  <div 
+                    className="fixed inset-0 z-40" 
+                    onClick={() => setIsSwitcherOpen(false)} 
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute top-full left-0 mt-2 w-80 bg-white border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden"
+                  >
+                    <div className="p-4 border-b border-outline-variant bg-surface-container-lowest">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-outline" />
+                        <input 
+                          type="text"
+                          placeholder="搜索数字教材..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          className="w-full pl-9 pr-4 py-2 bg-white border border-outline-variant rounded-xl text-sm focus:outline-none focus:border-primary transition-all"
+                          autoFocus
+                        />
+                      </div>
+                    </div>
+                    <div className="max-h-[320px] overflow-y-auto custom-scrollbar p-2">
+                      {filteredTextbooks.length > 0 ? (
+                        filteredTextbooks.map(book => (
+                          <button
+                            key={book.id}
+                            onClick={() => {
+                              setSelectedTextbook(book);
+                              setIsSwitcherOpen(false);
+                            }}
+                            className={cn(
+                              "w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left group",
+                              selectedTextbook.id === book.id 
+                                ? "bg-primary/5 text-primary" 
+                                : "hover:bg-surface-container"
+                            )}
+                          >
+                            <div className="w-10 h-14 rounded-lg bg-surface-container flex-shrink-0 overflow-hidden shadow-sm border border-outline-variant/30">
+                              <img src={book.cover} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-bold text-sm truncate">{book.title}</p>
+                              <p className="text-[10px] text-outline font-black uppercase tracking-widest mt-1">{book.version}</p>
+                            </div>
+                            {selectedTextbook.id === book.id && (
+                              <div className="w-1.5 h-1.5 rounded-full bg-primary" />
+                            )}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="p-8 text-center">
+                          <BookOpen className="w-8 h-8 text-outline/30 mx-auto mb-2" />
+                          <p className="text-xs text-outline font-bold">没有找到相关教材</p>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <div className="bg-white border border-outline-variant rounded-xl px-4 py-2 flex items-center gap-2 hover:border-primary transition-all cursor-pointer">

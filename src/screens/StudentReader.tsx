@@ -47,8 +47,16 @@ export default function StudentReader() {
   const [selectedChapter, setSelectedChapter] = useState('abstract');
   const [viewDetail, setViewDetail] = useState<{ type: string; data: any } | null>(null);
   const [isExamining, setIsExamining] = useState(false);
+  const [showBookSwitcher, setShowBookSwitcher] = useState(false);
+  const [showGlobalBookSwitcher, setShowGlobalBookSwitcher] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = 33;
+
+  const handleBookSwitch = (id: string) => {
+    navigate(`/student/reader/${id}`);
+    setShowBookSwitcher(false);
+    setShowGlobalBookSwitcher(false);
+  };
 
   const handleChapterSelect = (id: string) => {
     setSelectedChapter(id);
@@ -95,9 +103,21 @@ export default function StudentReader() {
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="h-6 w-px bg-outline-variant" />
-          <div>
-            <h1 className="font-bold text-sm">《{textbook.title}》</h1>
-            <p className="text-[10px] text-outline font-medium">当前：{catalog.find(c => c.id === selectedChapter)?.title || '章节内容'}</p>
+          <div className="relative group">
+            <button 
+              onClick={() => setShowGlobalBookSwitcher(true)}
+              className="flex items-center gap-2 text-left hover:opacity-80 transition-opacity"
+            >
+              <div>
+                <h1 className="font-black text-sm flex items-center gap-2">
+                  《{textbook.title}》
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </h1>
+                <p className="text-[10px] text-outline font-black uppercase tracking-widest">
+                  当前：{catalog.find(c => c.id === selectedChapter)?.title || '章节内容'}
+                </p>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -141,7 +161,9 @@ export default function StudentReader() {
              <div className="w-24 h-32 mx-auto bg-surface-container rounded-lg shadow-lg border-2 border-white overflow-hidden mb-4">
                 <img src={textbook.cover} className="w-full h-full object-cover" alt="book cover" />
              </div>
-             <h3 className="font-bold text-on-surface line-clamp-1 italic">BoTrix BEM</h3>
+             <h3 className="font-black text-on-surface line-clamp-2 italic text-sm leading-tight leading-tighter tracking-tight tracking-tighter">
+                {textbook.title}
+             </h3>
           </div>
 
           <div className="flex-1 py-6 px-4">
@@ -189,6 +211,68 @@ export default function StudentReader() {
         {/* Center Content */}
         <main className="flex-1 overflow-y-auto flex flex-col items-center p-12 custom-scrollbar bg-[#F0F7FF] relative">
            <AnimatePresence mode="wait">
+             {showGlobalBookSwitcher && (
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="fixed inset-0 z-[200] bg-black/60 backdrop-blur-md flex items-center justify-center p-12"
+                >
+                   <motion.div 
+                     initial={{ scale: 0.9, y: 20 }}
+                     animate={{ scale: 1, y: 0 }}
+                     exit={{ scale: 0.9, y: 20 }}
+                     className="w-full max-w-4xl bg-white rounded-[3rem] shadow-2xl relative overflow-hidden flex flex-col max-h-[80vh]"
+                   >
+                      <button 
+                        onClick={() => setShowGlobalBookSwitcher(false)}
+                        className="absolute top-8 right-8 p-3 hover:bg-surface-container rounded-full z-10 transition-all active:scale-95"
+                      >
+                        <X className="w-8 h-8" />
+                      </button>
+                      <div className="p-8 border-b border-outline-variant/30 bg-surface-container-lowest shrink-0">
+                         <h3 className="font-black text-2xl tracking-tight">切换数字教材</h3>
+                         <p className="text-sm font-black text-outline uppercase tracking-widest mt-1">Select from your published textbooks</p>
+                      </div>
+                      <div className="flex-1 overflow-y-auto p-8 bg-[#F8FBFF] custom-scrollbar">
+                         <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                            {MOCK_TEXTBOOKS.map(book => (
+                              <button 
+                                key={book.id}
+                                onClick={() => handleBookSwitch(book.id)}
+                                className={cn(
+                                  "group relative perspective-1000",
+                                  book.id === textbook.id ? "pointer-events-none" : ""
+                                )}
+                              >
+                                <div className={cn(
+                                  "relative aspect-[3/4] rounded-2xl overflow-hidden shadow-xl transition-all duration-500 transform-gpu group-hover:rotate-y-12 group-hover:scale-105",
+                                  book.id === textbook.id ? "ring-8 ring-primary/20 scale-105" : "hover:shadow-2xl hover:shadow-primary/20"
+                                )}>
+                                   <img src={book.cover} className="w-full h-full object-cover" alt={book.title} />
+                                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
+                                   <div className="absolute bottom-4 left-4 right-4 text-white text-left">
+                                      <h4 className="font-black text-sm line-clamp-2 leading-tight">{book.title}</h4>
+                                      <div className="mt-2 flex items-center gap-2">
+                                         <span className="text-[8px] font-black uppercase tracking-widest bg-white/20 px-2 py-0.5 rounded-full backdrop-blur-md">
+                                            {book.tags[0]}
+                                         </span>
+                                      </div>
+                                   </div>
+                                   {book.id === textbook.id && (
+                                     <div className="absolute inset-0 bg-primary/20 backdrop-blur-[2px] flex items-center justify-center">
+                                        <div className="bg-white text-primary px-4 py-2 rounded-full font-black text-xs shadow-xl scale-110">当前阅读中</div>
+                                     </div>
+                                   )}
+                                </div>
+                              </button>
+                            ))}
+                         </div>
+                      </div>
+                   </motion.div>
+                </motion.div>
+             )}
+
              {viewDetail && (
                 <motion.div 
                   initial={{ opacity: 0 }}
@@ -603,7 +687,14 @@ export default function StudentReader() {
                   
                   <div className="relative">
                     <div className="flex flex-col items-center mb-16">
-                       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-4">Chapter Content</span>
+                       <div 
+                         onClick={() => setShowGlobalBookSwitcher(true)}
+                         className="flex items-center gap-2 px-4 py-1 bg-primary/5 rounded-full border border-primary/10 cursor-pointer hover:bg-primary/10 transition-colors mb-4 group"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-primary" />
+                          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">切换数字教材：《{textbook.title}》</span>
+                          <ChevronDown className="w-3 h-3 text-primary group-hover:translate-y-0.5 transition-transform" />
+                       </div>
                        <h2 className="text-4xl font-black text-on-surface italic tracking-tight relative text-center">
                          {selectedChapter === 'abstract' ? '内容摘要' : 
                           selectedChapter === 'preface' ? '前言' : 
